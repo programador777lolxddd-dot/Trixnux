@@ -1,5 +1,5 @@
 [bits 32]
-section .multiboot
+section .multiboot progbits alloc align=4
 align 4
     dd 0x1BADB002
     dd 0x00000007

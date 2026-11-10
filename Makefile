@@ -2,7 +2,7 @@ CC=gcc
 AS=nasm
 CFLAGS=-m32 -ffreestanding -O2 -Wall -Wextra -fno-pie -fno-stack-protector \
        -fno-omit-frame-pointer -fno-asynchronous-unwind-tables -fno-builtin
-LDFLAGS=-m32 -T linker.ld -nostdlib -no-pie
+LDFLAGS=-m32 -T linker.ld -nostdlib -no-pie -Wl,--build-id=none
 
 all: trixnux.iso
 
