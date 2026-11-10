@@ -1,5 +1,5 @@
 /* =========================================================
- *  Trixnux v0.6  (compilable)
+ *  Trixnux v0.5.2
  *  IDT + paging + ring3 + PCI + AHCI + RTL8139
  *  3D software renderer: texturas + Phong + doble buffer
  * ========================================================= */
@@ -67,7 +67,8 @@ static void fb_char(int px,int py,char ch,u32 fg,u32 bg){
     for(int gy=0;gy<8;gy++){
         u8 bits=g[gy];
         for(int gx=0;gx<8;gx++){
-            u32 c=(bits&(1<<gx))?fg:bg;
+            /* FIX: Se lee de izquierda a derecha (bit 7 al bit 0) */
+            u32 c=(bits&(1<<(7-gx)))?fg:bg;
             fb_putpixel(px+gx*2,   py+gy*2,   c);
             fb_putpixel(px+gx*2+1, py+gy*2,   c);
             fb_putpixel(px+gx*2,   py+gy*2+1, c);
@@ -986,7 +987,7 @@ rec_entry:
         if     (!strcmp(cmd,"help"))cmd_help();
         else if(!strcmp(cmd,"clear"))clear();
         else if(!strcmp(cmd,"sysinfo")){
-            print("Trixnux v0.6\n");
+            print("Trixnux v0.5.2\n");
             print("Framebuffer: ");print(g_fb_active?"activo":"VGA texto");putc('\n');
             if(g_fb_active){print_int((int)g_fb_w);putc('x');print_int((int)g_fb_h);putc('\n');}
             print("RAM: ");print_int((int)((g_mem_lower+g_mem_upper)/1024));print(" MB\n");
@@ -1037,7 +1038,7 @@ void kernel_main(u32 magic,u32 mbi){
 
     clear();
     print("==========================================\n");
-    print("            T R I X N U X  v0.6\n");
+    print("            T R I X N U X  v0.5.2\n");
     print("  IDT + paging + PCI + AHCI + 3D Phong\n");
     print("==========================================\n\n");
 
