@@ -3,13 +3,14 @@ stages:
 
 build_iso:
   stage: build
-  image: ubuntu:24.04
+  image: debian:bookworm-slim
   before_script:
-    - apt-get update -qq
-    - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends make gcc binutils nasm grub-pc-bin grub-common xorriso
+    - apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 update
+    - DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 install -y --no-install-recommends gcc binutils make nasm grub-pc-bin grub-common xorriso
   script:
     - make clean
     - make trixnux.iso
+    - grub-file --is-x86-multiboot trixnux.bin
     - test -s trixnux.iso
     - ls -lh trixnux.iso
   artifacts:
