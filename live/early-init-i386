@@ -1,0 +1,49 @@
+#!/bin/sh
+# Stage 1: Tiny initramfs. Main Linux root is SquashFS on the ISO.
+export PATH=/bin:/sbin
+echo "[TRIXNUX] Initramfs ligero 2.1.2 arrancando" >/dev/console
+mount -t proc proc /proc || true
+mount -t sysfs sysfs /sys || true
+mount -t devtmpfs devtmpfs /dev || true
+echo "[TRIXNUX] Cargando controladores..." >/dev/console
+/bin/sh /load-modules.sh
+mkdir -p /cdrom /newroot
+i=0
+while [ "$i" -lt 15 ]; do
+  for dev in /dev/sr0 /dev/hdc /dev/sr1 /dev/hdb; do
+    if [ -b "$dev" ] && mount -t iso9660 -o ro "$dev" /cdrom 2>/dev/null; then
+      echo "[TRIXNUX] CD-ROM montado: $dev" >/dev/console
+      break 2
+    fi
+  done
+  echo "[TRIXNUX] Buscando CD-ROM... ($i)" >/dev/console
+  sleep 2
+  i=$((i + 1))
+done
+if [ ! -f /cdrom/live/rootfs.squashfs ]; then
+  echo "[TRIXNUX] ERROR: no se encontro rootfs.squashfs" >/dev/console
+  exec sh </dev/console >/dev/console 2>&1
+fi
+[ -b /dev/loop0 ] || mknod /dev/loop0 b 7 0
+if ! losetup /dev/loop0 /cdrom/live/rootfs.squashfs; then
+  echo "[TRIXNUX] ERROR: no se pudo asociar /dev/loop0" >/dev/console
+  exec sh </dev/console >/dev/console 2>&1
+fi
+if ! mount -t squashfs -o ro /dev/loop0 /newroot; then
+  echo "[TRIXNUX] ERROR: no se pudo montar SquashFS" >/dev/console
+  exec sh </dev/console >/dev/console 2>&1
+fi
+# Writable runtime mounts; large root filesystem remains on the CD.
+mkdir -p /newroot/mnt/cdrom /newroot/proc /newroot/sys /newroot/dev /newroot/run /newroot/tmp /newroot/home /newroot/var/log
+mount -t tmpfs -o mode=0755 tmpfs /newroot/run
+mount -t tmpfs -o mode=1777 tmpfs /newroot/tmp
+mount -t tmpfs tmpfs /newroot/home
+mkdir -p /newroot/home/user
+chown 1000:1000 /newroot/home/user
+mount -t tmpfs tmpfs /newroot/var/log
+mount --move /cdrom /newroot/mnt/cdrom
+mount --move /proc /newroot/proc
+mount --move /sys /newroot/sys
+mount --move /dev /newroot/dev
+echo "[TRIXNUX] Sistema raiz montado; iniciando escritorio" >/newroot/dev/console
+exec switch_root /newroot /init
