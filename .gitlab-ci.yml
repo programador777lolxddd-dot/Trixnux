@@ -23,3 +23,22 @@ build_iso:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
+
+
+build_qml_iso:
+  stage: build
+  image: debian:bookworm
+  before_script:
+    - apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso syslinux-common isolinux grub-pc-bin grub-common dosfstools mtools ca-certificates
+  script:
+    - bash live/build-iso.sh
+    - test -s Trixnux-UI-QML-2.0.0-amd64.iso
+  artifacts:
+    when: on_success
+    expire_in: 1 week
+    paths:
+      - Trixnux-UI-QML-2.0.0-amd64.iso
+      - Trixnux-UI-QML-2.0.0-amd64.iso.sha256
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
