@@ -1,5 +1,5 @@
 /* =========================================================
- *  Trixnux v0.7.2 (Final Release Candidate)
+ *  Trixnux v0.7.4 (Final Release Candidate)
  *  IDT + paging + ring3 + PCI + AHCI + RTL8139
  *  3D software renderer: texturas + Phong + doble buffer
  *  + Userland 64KB
@@ -1294,7 +1294,7 @@ rec_entry:
         if     (!strcmp(cmd,"help"))cmd_help();
         else if(!strcmp(cmd,"clear"))clear();
         else if(!strcmp(cmd,"sysinfo")){
-            print("Trixnux v0.7.2\n");
+            print("Trixnux v0.7.4\n");
             print("Framebuffer: ");print(g_fb_active?"activo":"VGA texto");putc('\n');
             if(g_fb_active){print_int((int)g_fb_w);putc('x');print_int((int)g_fb_h);putc('\n');}
             print("RAM: ");print_int((int)((g_mem_lower+g_mem_upper)/1024));print(" MB\n");
@@ -1350,7 +1350,7 @@ void kernel_main(u32 magic,u32 mbi){
 
     clear();
     print("==========================================\n");
-    print("            T R I X N U X  v0.7.2\n");
+    print("            T R I X N U X  v0.7.4\n");
     print("   IDT + paging + PCI + AHCI + 3D Phong\n");
     print("   Release Candidate\n");
     print("==========================================\n\n");
