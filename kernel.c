@@ -1132,7 +1132,7 @@ static int load_module(u32 ms,u32 me){
 static void cmd_help(void){
     print("Comandos:\n");
     print(" help clear sysinfo mem echo calc\n");
-    print(" edit tictactoe run cube lspci\n");
+    print(" edit tictactoe run cube lspci wifi\n");
     print(" diskinfo ifconfig reboot halt\n");
 }
 static void cmd_lspci(void){
@@ -1156,6 +1156,30 @@ static void cmd_ifconfig(void){
     print("eth0 MAC ");for(int i=0;i<6;i++){print_hex2(g_mac[i]);if(i<5)putc(':');}
     putc('\n');
 }
+/* Wi-Fi PCI discovery: no radio initialization or association yet. */
+static const char *wifi_vendor(u16 vendor){
+    switch(vendor){
+        case 0x14c3: return "MediaTek";
+        case 0x8086: return "Intel";
+        case 0x168c: case 0x17cb: return "Qualcomm/Atheros";
+        case 0x10ec: return "Realtek";
+        case 0x14e4: return "Broadcom";
+        default: return "Unknown";
+    }
+}
+static void cmd_wifi(void){
+    int found=0;
+    for(int i=0;i<g_pci_n;i++){
+        pci_dev *d=&g_pci[i];
+        if(d->cls!=0x02 || d->subcls!=0x80) continue;
+        found++;
+        print("Network controller: ");print(wifi_vendor(d->vendor));
+        print(" PCI ");print_hex(d->vendor);putc(':');print_hex(d->device);
+        print(" - detected only; radio driver unavailable\n");
+    }
+    if(!found) print("No PCI wireless candidates found.\n");
+}
+
 static void cmd_mem(void){
     u32 used=0;
     for(u32 i=0;i<pmm_max_pages;i++)
@@ -1283,6 +1307,7 @@ rec_entry:
         else if(!strcmp(cmd,"lspci"))cmd_lspci();
         else if(!strcmp(cmd,"diskinfo"))cmd_diskinfo();
         else if(!strcmp(cmd,"ifconfig"))cmd_ifconfig();
+        else if(!strcmp(cmd,"wifi"))cmd_wifi();
         else if(!strcmp(cmd,"run")){
             if(!g_mod_start){print("No modulo\n");continue;}
             print("[kernel] lanzando ring 3...\n");
