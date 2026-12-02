@@ -1175,6 +1175,7 @@ static void cmd_wifi(void){
         found++;
         print("Network controller: ");print(wifi_vendor(d->vendor));
         print(" PCI ");print_hex(d->vendor);putc(':');print_hex(d->device);
+        if(d->vendor==0x14c3 && (d->device==0x7961 || d->device==0x0608)) print(" MT7921 target");
         print(" - detected only; radio driver unavailable\n");
     }
     if(!found) print("No PCI wireless candidates found.\n");
