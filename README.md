@@ -1,29 +1,67 @@
-# Trixnux v0.7.2 — fuentes recuperadas
+<div align="center">
 
-Este ZIP se ha reconstruido a partir de fuentes proporcionadas previamente por el autor.
+# Trixnux OS
 
-- `kernel.c`: recuperado de `Texto pegado(20261110-162658).txt`, identificado explícitamente como **Trixnux v0.7.2 (Final Release Candidate)**.
-- `boot.asm`, `cpu.asm`, `font8x8.h`, `user.asm`, `linker.ld`, `Makefile`: recuperados del paquete aportado `trixnux(10).zip`, que estaba identificado como **v0.5.2**.
+**Un sistema operativo experimental con kernel propio, escrito desde cero en C y Assembly.**
 
-**Aviso importante:** No es una copia comprobada del ZIP original v0.7.2: para los archivos auxiliares solo fue posible recuperar los de v0.5.2. No se alteró el código del kernel 0.7.2; la compilación completa y el arranque requieren validación.
+![Version](https://img.shields.io/badge/version-0.7.2-2563eb?style=for-the-badge)
+![Architecture](https://img.shields.io/badge/architecture-x86__32-475569?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-Release%20Candidate-orange?style=for-the-badge)
 
-## Archivos
+</div>
 
-- `kernel.c`: núcleo x86 32 bits (paging, PCI, AHCI, RTL8139, 3D por software, etc.).
-- `boot.asm`: entrada Multiboot.
-- `cpu.asm`: GDT/TSS/IDT, ISR e infraestructura de interrupciones.
-- `user.asm`: binario de prueba de ring 3.
-- `font8x8.h`: fuente del framebuffer.
-- `linker.ld`: disposición de memoria del ejecutable.
-- `Makefile`: compilación y creación de ISO con GRUB.
+## Acerca de Trixnux
+
+Trixnux es un proyecto de desarrollo de sistemas operativos centrado en la arquitectura x86 de 32 bits. Su núcleo integra gestión de memoria, interrupciones, ejecución en espacio de usuario y gráficos por software.
+
+## Características
+
+- Paginación, IDT, GDT y TSS.
+- Espacio de usuario (ring 3) de 64 KB.
+- Validación de memoria de usuario en llamadas al sistema.
+- Infraestructura PCI, AHCI y RTL8139.
+- Renderizado 3D por software con texturas, iluminación Phong y doble búfer.
+- Gestión de memoria física y lectura del mapa de memoria Multiboot.
+- Liberación de memoria de usuario y recuperación ante errores de carga.
+
+## Estructura del proyecto
+
+| Archivo | Descripción |
+| --- | --- |
+| `kernel.c` | Núcleo principal |
+| `boot.asm` | Entrada Multiboot |
+| `cpu.asm` | Inicialización de CPU e interrupciones |
+| `user.asm` | Programa experimental de usuario |
+| `font8x8.h` | Fuente gráfica |
+| `linker.ld` | Configuración del enlazador |
+| `Makefile` | Compilación y generación de ISO |
 
 ## Compilación
 
-Requisitos: GCC con soporte `-m32`, GNU Make, NASM, GRUB `grub-mkrescue`, utilidades ISO, QEMU para pruebas.
+Requisitos: GCC con soporte i386 (`-m32`), GNU Make, NASM, GRUB y xorriso. Para las pruebas, QEMU.
 
-    make
-    make run
+```bash
+make
+```
 
-## Verificación realizada
+### Ejecutar en una máquina virtual
 
-`kernel.c` compila a objeto i386 usando las opciones de `Makefile`, con advertencias pero sin errores. No fue posible generar ni arrancar la ISO en este entorno por falta de NASM, GRUB y QEMU. Debes comprobar la compatibilidad del resto de archivos en tu entorno antes de considerar la versión lista.
+```bash
+make run
+```
+
+## Estado del desarrollo
+
+**v0.7.2 — Final Release Candidate**
+
+El núcleo se ha compilado a objeto i386 con advertencias, sin errores, según la verificación previa. Los componentes auxiliares proceden de v0.5.2 y su compatibilidad con el núcleo actual todavía requiere validación. La generación de la ISO y el arranque completo están pendientes de comprobar.
+
+Trixnux es experimental; se recomienda probarlo en máquinas virtuales, no en equipos de uso diario.
+
+---
+
+<div align="center">
+
+**Trixnux OS · x86 · C / Assembly**
+
+</div>
