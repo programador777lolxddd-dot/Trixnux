@@ -22,7 +22,7 @@ trixnux.iso: trixnux.bin user.bin
 	mkdir -p iso/boot/grub
 	cp trixnux.bin iso/boot/
 	cp user.bin    iso/boot/
-	printf 'set timeout=0\nset default=0\nmenuentry "Trixnux" {\n  multiboot /boot/trixnux.bin\n  module /boot/user.bin\n}\n' > iso/boot/grub/grub.cfg
+	printf 'set timeout=0\nset default=0\nmenuentry "Trixnux 0.7.4 Experimental" {\n  multiboot /boot/trixnux.bin\n  module /boot/user.bin\n}\n' > iso/boot/grub/grub.cfg
 	grub-mkrescue -o trixnux.iso iso 2>/dev/null
 
 disk.img:
