@@ -1,0 +1,24 @@
+name: Experimental Wi-Fi build
+on:
+  push:
+    branches: [wifi-support]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-multilib nasm grub-pc-bin grub-common xorriso mtools
+      - run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trixnux-wifi-experimental
+          path: trixnux.iso
+      - name: Publish experimental release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v0.7.2-wifi-${GITHUB_RUN_ID}"
+          gh release create "$tag" trixnux.iso --target "$GITHUB_SHA" --prerelease --title "Trixnux 0.7.2 - Wi-Fi discovery experiment" --notes "PCI wireless discovery only. No radio initialization, association or internet connectivity. Boot and hardware testing pending."
