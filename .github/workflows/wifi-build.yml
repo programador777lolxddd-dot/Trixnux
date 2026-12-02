@@ -11,6 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y gcc-multilib nasm grub-pc-bin grub-common xorriso mtools
+      - name: Prepare MT7921 firmware
+        run: |
+          sudo apt-get install -y linux-firmware zstd
+          mkdir -p iso/boot/firmware/mediatek
+          for name in WIFI_MT7961_patch_mcu_1_2_hdr.bin WIFI_RAM_CODE_MT7961_1.bin; do
+            src="/lib/firmware/mediatek/$name"
+            dst="iso/boot/firmware/mediatek/$name"
+            if [ -f "$src" ]; then cp "$src" "$dst"
+            elif [ -f "$src.zst" ]; then zstd -d "$src.zst" -o "$dst"
+            elif [ -f "$src.xz" ]; then xz -dc "$src.xz" > "$dst"
+            else echo "Missing firmware: $name"; exit 1; fi
+            test -s "$dst"
+          done
+          cp /usr/share/doc/linux-firmware/copyright iso/boot/firmware/LICENSES.txt
       - run: make
       - uses: actions/upload-artifact@v4
         with:
@@ -21,4 +35,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v0.7.2-wifi-${GITHUB_RUN_ID}"
-          gh release create "$tag" trixnux.iso --target "$GITHUB_SHA" --prerelease --title "Trixnux 0.7.2 - Wi-Fi discovery experiment" --notes "PCI wireless discovery only. No radio initialization, association or internet connectivity. Boot and hardware testing pending."
+          gh release create "$tag" trixnux.iso --target "$GITHUB_SHA" --prerelease --title "Trixnux 0.7.2 - Wi-Fi discovery experiment" --notes "PCI wireless discovery and bundled MT7921 firmware files only. Firmware is not yet uploaded to the adapter. No radio initialization, association or internet connectivity. Boot and hardware testing pending."
