@@ -34,5 +34,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v0.7.2-wifi-${GITHUB_RUN_ID}"
-          gh release create "$tag" trixnux.iso --target "$GITHUB_SHA" --prerelease --title "Trixnux 0.7.2 - Wi-Fi discovery experiment" --notes "PCI wireless discovery and bundled MT7921 firmware files only. Firmware is not yet uploaded to the adapter. No radio initialization, association or internet connectivity. Boot and hardware testing pending."
+          tag="v0.7.4-wifi-${GITHUB_RUN_ID}"
+          gh release create "$tag" trixnux.iso --target "$GITHUB_SHA" --prerelease --title "Trixnux 0.7.4 - Wi-Fi discovery experiment" --notes "PCI wireless discovery and bundled MT7921 firmware files only. Firmware is not yet uploaded to the adapter. No radio initialization, association or internet connectivity. Boot and hardware testing pending."
