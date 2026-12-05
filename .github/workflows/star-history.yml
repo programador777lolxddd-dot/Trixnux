@@ -1,0 +1,48 @@
+name: Update star history
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: star-history
+  cancel-in-progress: false
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Generate SVG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, datetime, html, pathlib
+          repo=os.environ['REPO']
+          def get(path, accept):
+              req=urllib.request.Request('https://api.github.com/repos/'+repo+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':accept,'User-Agent':'MakerHistory'})
+              with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
+          info=get('', 'application/vnd.github+json')
+          if info['stargazers_count']>5000: raise SystemExit('Repository exceeds 5000 stars')
+          dates=[]
+          for page in range(1,(info['stargazers_count']+99)//100+1):
+              dates.extend(x['starred_at'] for x in get('/stargazers?per_page=100&page='+str(page),'application/vnd.github.star+json'))
+          def ts(s): return datetime.datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
+          start=ts(info['created_at']); end=max(start+1,datetime.datetime.now(datetime.timezone.utc).timestamp())
+          dates=sorted(map(ts,dates)); top=max(1,len(dates))
+          def x(t): return 70+max(0,min(1,(t-start)/(end-start)))*850
+          def y(n): return 350-n/top*270
+          d=f'M {x(start):.2f} {y(0):.2f}'
+          for i,t in enumerate(dates,1): d+=f' H {x(t):.2f} V {y(i):.2f}'
+          d+=f' H {x(end):.2f}'
+          svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420"><rect width="960" height="420" rx="16" fill="#141c2b"/><g fill="#edf3ff" font-family="sans-serif"><text x="70" y="36" font-size="22">{html.escape(repo)} · {len(dates)} stars</text><text x="70" y="385" font-size="14">{info["created_at"][:10]}</text><text x="920" y="385" text-anchor="end" font-size="14">{datetime.date.today()}</text></g><path d="M70 80V350H920" stroke="#64748b" fill="none"/><path d="{d}" stroke="#8caaff" stroke-width="3" fill="none"/></svg>'
+          pathlib.Path('star-history.svg').write_text(svg)
+          PY
+      - name: Commit chart
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add star-history.svg
+          git diff --cached --quiet || (git commit -m "Update star history" && git push)
