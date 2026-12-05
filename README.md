@@ -1,10 +1,10 @@
 <div align="center">
 
-<img width="100%" alt="Trixnux — Kernel x86" src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:1d4ed8,100:06b6d4&height=220&section=header&text=Trixnux&fontSize=76&fontColor=ffffff&animation=fadeIn&desc=Kernel%20x86%20%7C%200.7.2&descSize=18&descAlignY=72"/>
+<img width="100%" alt="Trixnux — Kernel x86" src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:1d4ed8,100:06b6d4&height=220&section=header&text=Trixnux&fontSize=76&fontColor=ffffff&animation=fadeIn&desc=Kernel%20x86%20%7C%200.7.4&descSize=18&descAlignY=72"/>
 
 **Un kernel experimental escrito desde cero en C y Assembly.**
 
-![Versión](https://img.shields.io/badge/VERSIÓN-0.7.2-2563eb?style=for-the-badge)
+![Versión](https://img.shields.io/badge/VERSIÓN-0.7.4-2563eb?style=for-the-badge)
 ![Arquitectura](https://img.shields.io/badge/x86-32%20bits-0891b2?style=for-the-badge)
 ![Estado](https://img.shields.io/badge/ESTADO-Experimental-f59e0b?style=for-the-badge)
 
@@ -79,7 +79,7 @@ make run
 
 ## 📊 Estado
 
-![Versión actual](https://img.shields.io/badge/Versión%20actual-0.7.2-2563eb?style=flat-square)
+![Versión actual](https://img.shields.io/badge/Versión%20actual-0.7.4-2563eb?style=flat-square)
 
 - [x] Compilación del núcleo a objeto i386 (con advertencias).
 - [ ] Validación de compatibilidad de los componentes auxiliares procedentes de v0.5.2.
@@ -93,7 +93,7 @@ make run
 
 <div align="center">
 
-**Trixnux · 0.7.2 · x86 · C / Assembly**
+**Trixnux · 0.7.4 · x86 · C / Assembly**
 
 [Repositorio](https://github.com/programador777lolxddd-dot/Trixnux) · [Issues](https://github.com/programador777lolxddd-dot/Trixnux/issues) · [Commits](https://github.com/programador777lolxddd-dot/Trixnux/commits/main/)
 
