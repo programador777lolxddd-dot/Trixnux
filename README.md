@@ -73,6 +73,10 @@ make
 make run
 ```
 
+## ⭐ Historial de estrellas
+
+![Star History](./star-history.svg)
+
 ## 📊 Estado
 
 ![Versión actual](https://img.shields.io/badge/Versión%20actual-0.7.2-2563eb?style=flat-square)
