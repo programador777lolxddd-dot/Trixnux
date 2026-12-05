@@ -21,14 +21,37 @@ jobs:
           python3 - <<'PY'
           import os, json, urllib.request, datetime, html, pathlib
           repo=os.environ['REPO']
-          def get(path, accept):
-              req=urllib.request.Request('https://api.github.com/repos/'+repo+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':accept,'User-Agent':'MakerHistory'})
-              with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
-          info=get('', 'application/vnd.github+json')
-          if info['stargazers_count']>5000: raise SystemExit('Repository exceeds 5000 stars')
-          dates=[]
-          for page in range(1,(info['stargazers_count']+99)//100+1):
-              dates.extend(x['starred_at'] for x in get('/stargazers?per_page=100&page='+str(page),'application/vnd.github.star+json'))
+          def gql(query, variables):
+              req=urllib.request.Request('https://api.github.com/graphql',data=json.dumps({'query':query,'variables':variables}).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json','User-Agent':'MakerHistory'})
+              with urllib.request.urlopen(req,timeout=60) as r: result=json.load(r)
+              if result.get('errors'): raise RuntimeError(str(result['errors']))
+              return result['data']
+          owner,name=repo.split('/')
+          query='query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){createdAt stargazers(first:100,after:$cursor,orderBy:{field:STARRED_AT,direction:DESC}){totalCount edges{starredAt} pageInfo{hasNextPage endCursor}}} rateLimit{remaining}}'
+          state=pathlib.Path('star-history-cache.json')
+          cache=json.loads(state.read_text()) if state.exists() else {}
+          dates=cache.get('dates',[]) if cache.get('repo')==repo else []
+          cursor=cache.get('cursor') if cache.get('repo')==repo else None
+          previous=dates[:] if cache.get('complete') else []
+          if previous: dates=[]; cursor=None
+          cutoff=previous[0] if previous else None
+          complete=False
+          while True:
+              data=gql(query,{'owner':owner,'name':name,'cursor':cursor})
+              info={'created_at':data['repository']['createdAt']}
+              stars=data['repository']['stargazers']
+              batch=[e['starredAt'] for e in stars['edges']]
+              if cutoff and any(t<cutoff for t in batch):
+                  dates.extend(t for t in batch if t>=cutoff)
+                  dates.extend(t for t in previous if t<cutoff)
+                  complete=True
+                  break
+              dates.extend(batch)
+              cursor=stars['pageInfo']['endCursor']
+              complete=not stars['pageInfo']['hasNextPage']
+              if complete or data['rateLimit']['remaining']<=20: break
+          if previous and not complete: raise RuntimeError('Incremental refresh incomplete; previous cache preserved')
+          state.write_text(json.dumps({'repo':repo,'dates':dates,'cursor':cursor,'complete':complete}))
           def ts(s): return datetime.datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
           start=ts(info['created_at']); end=max(start+1,datetime.datetime.now(datetime.timezone.utc).timestamp())
           dates=sorted(map(ts,dates)); top=max(1,len(dates))
@@ -44,5 +67,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add star-history.svg
+          git add star-history.svg star-history-cache.json
           git diff --cached --quiet || (git commit -m "Update star history" && git push)
